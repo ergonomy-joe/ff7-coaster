@@ -5,7 +5,7 @@
 */
 //coaster -- input module
 
-#include "ff7.h"
+#include "../ff7.h"
 #include "coaster_data.h"
 ////////////////////////////////////////
 int D_00C5BF48;//(unused)
@@ -73,7 +73,7 @@ void C_005EE150() {
 			D_00C3FA70 = 0;
 			if(PAD_test(PAD_05)) {//else 005EE388
 				//-- shooting --
-				C_005E96DA(D_00C3FB50);//set laser SFX volume
+				C_005E96DA(D_00C3FB50);//"Sfx":set laser SFX volume
 				D_00C5BF54 = 1;
 				if(D_00C3FB50 > 8)
 					D_00C3FB50 --;
@@ -87,7 +87,7 @@ void C_005EE150() {
 			} else {
 				//-- not shooting --
 				if(D_00C5BF54) {
-					C_005E96DA(0);//set laser SFX volume
+					C_005E96DA(0);//"Sfx":set laser SFX volume
 					D_00C5BF54 = 0;
 				}
 				if(D_00C3FB50 < 0x80)
@@ -106,16 +106,16 @@ void C_005EE150() {
 		//%%%%%%%%%%%%%%%%
 		//%% devel mode %%
 		if(D_00C3F890 == 0) {//else 005EE5BB
-			//-- down -- "light top threshold"
+			//-- down -- "fog far"
 			if(PAD_test(PAD_DOWN))
 				D_00C3F754 -= 10;
-			//-- up -- "light top threshold"
+			//-- up -- "fog far"
 			if(PAD_test(PAD_UP))
 				D_00C3F754 += 10;
-			//-- left -- "light bottom threshold"
+			//-- left -- "fog near"
 			if(PAD_test(PAD_LEFT))
 				D_00C3F750 -= 10;
-			//-- right -- "light bottom threshold"
+			//-- right -- "fog near"
 			if(PAD_test(PAD_RIGHT))
 				D_00C3F750 += 10;
 			//-- button 2[Ins] -- [unused]
@@ -162,6 +162,6 @@ void C_005EE150() {
 		else
 			D_00C3F760 = 1;
 		//-- --
-		C_005E94E5(0x03b/*beep*/);//play SFX
+		C_005E94E5(0x03b/*beep*/);//"Sfx":play SFX
 	}
 }

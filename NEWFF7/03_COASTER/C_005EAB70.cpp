@@ -5,8 +5,9 @@
 */
 //coaster -- game objects
 
-#include "ff7.h"
+#include "../ff7.h"
 #include "coaster_data.h"
+#include "../07_FF7LIB/psx.h"
 
 #include <time.h>
 ////////////////////////////////////////
@@ -44,18 +45,18 @@ int D_00C476D8;//object stream index?
 char D_00C476DC;//shoot related counter[for beam display]
 int D_00C476E0;//path stream index?
 ////////////////////////////////////////
-//init this module
+//"Game Objects":init module
 void C_005EAB70() {
 	int i;
 
 	for(i = 0; i < 0x64; i ++) {
 		D_00C3FB68[i].wObjIndex = -1;
 		D_00C3FB68[i].wIsActive = 0;
-	}
+	}//end for
 	D_00C3FA6C = 0;
 	for(i = 0; i < 0x64; i ++) {
 		D_00C3FA80[i] = i + 1;
-	}
+	}//end for
 	D_00C3FB50 = 0x80;
 	D_00C3FA70 = 0;
 	D_00C3FA74 = 0;
@@ -66,7 +67,7 @@ void C_005EAB70() {
 	D_00C3FB54 = 0;
 }
 
-//start path?
+//[local]start path?
 void C_005EAC30(unsigned char bPathIndex/*bp08*/, int bp0c) {
 	struct {
 		int *pLength;//local_3
@@ -93,7 +94,7 @@ void C_005EAC30(unsigned char bPathIndex/*bp08*/, int bp0c) {
 	//-- --
 }
 
-//update path?
+//[local]update path?
 void C_005EADE6(int dwIndex/*bp08*/, struct SVECTOR *pPath/*bp0c*/, struct VECTOR *pPos/*bp10*/, char bp14) {
 	struct {
 		struct SVECTOR vPoint_1;//local_10
@@ -131,9 +132,9 @@ void C_005EADE6(int dwIndex/*bp08*/, struct SVECTOR *pPath/*bp0c*/, struct VECTO
 	}
 }
 
-short C_005EB342(void);//generate new index
+short C_005EB342(void);//[local]generate new index
 
-//create new object
+//[local]create new object
 short C_005EAF45(struct t_coaster_GameObject *bp08, short wParentObject/*bp0c*/) {
 	struct {
 		DECL_short(x_0);//local_8
@@ -153,15 +154,15 @@ short C_005EAF45(struct t_coaster_GameObject *bp08, short wParentObject/*bp0c*/)
 #endif
 	if(D_00C3FB54 < 0x63) {//else 005EB2D5
 		D_00C3FB54 ++;
-		lolo.wObjIndex = C_005EB342();//generate new index
+		lolo.wObjIndex = C_005EB342();//[local]generate new index
 		D_00C3FB68[lolo.wObjIndex] = *bp08;
 		lolo.wModelId = bp08->f_028.dwModelId;
 		D_00C3FB68[lolo.wObjIndex].wObjIndex = lolo.wObjIndex;
 		D_00C3FB68[lolo.wObjIndex].wIsActive = 1;
 		if(wParentObject == 0)
-			D_00C3FB68[lolo.wObjIndex].pNode = C_005EF31E(lolo.wModelId, &D_00C60150, bp08->sPos.vx, bp08->sPos.vy, bp08->sPos.vz, bp08->sRot.vx, bp08->sRot.vy, bp08->sRot.vz);//allocate "Node"
+			D_00C3FB68[lolo.wObjIndex].pNode = C_005EF31E(lolo.wModelId, &D_00C60150, bp08->sPos.vx, bp08->sPos.vy, bp08->sPos.vz, bp08->sRot.vx, bp08->sRot.vy, bp08->sRot.vz);//"Node":allocate
 		else
-			D_00C3FB68[lolo.wObjIndex].pNode = C_005EF31E(lolo.wModelId, D_00C3FB68[wParentObject].pNode, bp08->sPos.vx, bp08->sPos.vy, bp08->sPos.vz, bp08->sRot.vx, bp08->sRot.vy, bp08->sRot.vz);//allocate "Node"
+			D_00C3FB68[lolo.wObjIndex].pNode = C_005EF31E(lolo.wModelId, D_00C3FB68[wParentObject].pNode, bp08->sPos.vx, bp08->sPos.vy, bp08->sPos.vz, bp08->sRot.vx, bp08->sRot.vy, bp08->sRot.vz);//"Node":allocate
 		//-- compute bounding volume, center of each six faces  --
 		lolo.x_0 = D_00C5D0E4[lolo.wModelId].f_04.vx; lolo.x_1 = D_00C5D0E4[lolo.wModelId].f_0c.vx;
 		lolo.y_0 = D_00C5D0E4[lolo.wModelId].f_04.vy; lolo.y_1 = D_00C5D0E4[lolo.wModelId].f_0c.vy;
@@ -202,20 +203,20 @@ short C_005EAF45(struct t_coaster_GameObject *bp08, short wParentObject/*bp0c*/)
 	return lolo.wObjIndex;
 }
 
-void C_005EB36E(short);//release index
+void C_005EB36E(short);//[local]release index
 
-//release object
+//[local]release object
 void C_005EB2DF(struct t_coaster_GameObject *bp08) {
 	if(bp08->wObjIndex != -1) {
 		D_00C3FB54 --;
-		C_005EF3BF(bp08->pNode);//release "Node"
-		C_005EB36E(bp08->wObjIndex);//release index
+		C_005EF3BF(bp08->pNode);//"Node":release
+		C_005EB36E(bp08->wObjIndex);//[local]release index
 		bp08->wObjIndex = -1;
 		bp08->wIsActive = 0;
 	}
 }
 
-//generate new index
+//[local]generate new index
 short C_005EB342() {
 	short wObjIndex;
 
@@ -225,15 +226,15 @@ short C_005EB342() {
 	return wObjIndex;
 }
 
-//release index
+//[local]release index
 void C_005EB36E(short wObjIndex/*bp08*/) {
 	D_00C3FA80[wObjIndex] = D_00C3FA6C;
 	D_00C3FA6C = wObjIndex;
 }
 
-void C_005EB507(short, short, short, short, short);//create new object[1]
+void C_005EB507(short, short, short, short, short);//[local]create new object[1]
 
-//add new objects?
+//[local]add new objects?
 void C_005EB391() {
 	struct {
 		char *bp_14;
@@ -251,14 +252,14 @@ void C_005EB391() {
 				D_00C3F930.f_028.f_50[lolo.k] = lolo.bp_0c[D_00C476D8].f_10[lolo.k];
 			D_00C3F930.f_028.dwPathIndex = lolo.bp_0c[D_00C476D8].dwPathIndex;
 			D_00C3F930.f_028.dwSpeed = lolo.bp_0c[D_00C476D8].dwSpeed;
-			C_005EB507(0, 0, 0, lolo.bp_0c[D_00C476D8].dwObjType, lolo.bp_0c[D_00C476D8].dwModelId);//create new object[1]
+			C_005EB507(0, 0, 0, lolo.bp_0c[D_00C476D8].dwObjType, lolo.bp_0c[D_00C476D8].dwModelId);//[local]create new object[1]
 			D_00C476D8 ++;
 		}//end for
 	}//end for
 	D_00C3F91C = D_00C3F75C;
 }
 
-//create new object[1]
+//[local]create new object[1]
 void C_005EB507(short x/*bp08*/, short  y/*bp0c*/, short z/*bp10*/, short wObjType/*bp14*/, short wModelId/*bp18*/) {
 	short wObjIndex;
 
@@ -268,10 +269,10 @@ void C_005EB507(short x/*bp08*/, short  y/*bp0c*/, short z/*bp10*/, short wObjTy
 	D_00C3F930.f_028.dwModelId = wModelId;
 	D_00C3F930.f_028.dwIsHit = 0;
 	//
-	wObjIndex = C_005EAF45(&D_00C3F930, 0);//create new object
+	wObjIndex = C_005EAF45(&D_00C3F930, 0);//[local]create new object
 }
 
-//create new object[2]
+//[local]create new object[2]
 void C_005EB566(short x/*bp08*/, short  y/*bp0c*/, short z/*bp10*/, short wObjType/*bp14*/, short wModelId/*bp18*/) {
 	short wObjIndex;
 
@@ -281,12 +282,12 @@ void C_005EB566(short x/*bp08*/, short  y/*bp0c*/, short z/*bp10*/, short wObjTy
 	D_00C3F930.f_028.dwModelId = wModelId;
 	D_00C3F930.f_028.dwIsHit = 0;
 	D_00C3F930.f_028.f_50[0xc] = 0;
-	wObjIndex = C_005EAF45(&D_00C3F930, 0);//create new object
+	wObjIndex = C_005EAF45(&D_00C3F930, 0);//[local]create new object
 }
 
-void C_005ED528(struct t_coaster_GameObject *);//object is hit
+void C_005ED528(struct t_coaster_GameObject *);//[local]object is hit
 
-//refresh game objects?
+//"Game Objects":refresh
 void C_005EB5CF() {
 	struct {//bp_6c and above for compiler
 		struct t_coaster_GameObject *bp_68;
@@ -294,11 +295,11 @@ void C_005EB5CF() {
 		int newX;//bp_60
 		int deltaX;//bp_5c
 		int bp_58;
-		DECL_char(dwRotationType);//bp_54
+		DECL_char(cRotationType);//bp_54
 		DECL_char(bIsPlayerCar);//bp_50
 		int i;//bp_4c
 		struct VECTOR bp_48;
-		DECL_short(bp_38);
+		DECL_short(bp_38_unused);
 		struct SVECTOR vCamRot;//bp_34
 		DECL_unsigned_char(bAlpha);//bp_2c
 		int j;//bp_28
@@ -310,21 +311,21 @@ void C_005EB5CF() {
 		int newY;//bp_04
 	}lolo;
 
-	C_005EB391();//add new objects?
+	C_005EB391();//[local]add new objects?
 	C_005EA79B();//render "sight"
 	C_005EA7B4();//refresh "shoot rays"
 
 	for(lolo.i = 0; lolo.i < 0x64; lolo.i ++) {
 		lolo.bp_68 = &(D_00C3FB68[lolo.i]);
 		lolo.bp_24 = &(lolo.bp_68->f_028);
-		lolo.bp_38 = 0;
+		lolo.bp_38_unused = 0;
 		if(lolo.bp_68->wIsActive) {//else 005ED477
-			lolo.dwRotationType = 0;
+			lolo.cRotationType = 0;
 			lolo.bIsPlayerCar = 0;
 			switch(lolo.bp_24->dwType) {
 				case 0x64://some homing device(seems unused)?
 					if(lolo.bp_24->dwMustInit == 1) {
-						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//start path?
+						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//[local]start path?
 						lolo.bp_68->pPath = D_00C3FB60;
 						lolo.bp_68->dwPathLength = D_00C476E0;
 						lolo.bp_24->dwMustInit = 0;
@@ -366,17 +367,17 @@ void C_005EB5CF() {
 						}
 						//-- hit management --
 						if(lolo.bp_24->dwIsHit)
-							C_005ED528(lolo.bp_68);//object is hit
+							C_005ED528(lolo.bp_68);//[local]object is hit
 						//-- --
 					} else {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 					}
 				break;
 				case 0x11://boulder & cactus?
 					if(lolo.bp_24->dwMustInit == 1) {//else 005EB965
 						if(lolo.bp_24->f_50[0x11])
-							C_005E94E5(lolo.bp_24->f_50[0x11]);//play SFX
-						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//start path?
+							C_005E94E5(lolo.bp_24->f_50[0x11]);//"Sfx":play SFX
+						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//[local]start path?
 						lolo.bp_68->pPath = D_00C3FB60;
 						lolo.bp_68->dwPathLength = D_00C476E0;
 						lolo.bp_24->dwMustInit = 0;
@@ -398,21 +399,21 @@ void C_005EB5CF() {
 					if(lolo.bp_24->dwHP) {//else 005EBA14
 						//-- hit management --
 						if(lolo.bp_24->dwIsHit)
-							C_005ED528(lolo.bp_68);//object is hit
+							C_005ED528(lolo.bp_68);//[local]object is hit
 						//-- --
 						if(lolo.bp_24->f_28 < lolo.bp_24->f_2c) {
-							C_005EADE6(lolo.bp_24->f_28, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//update path?
+							C_005EADE6(lolo.bp_24->f_28, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//[local]update path?
 							setVector(&(lolo.bp_68->sRot), 0, 0, 0);
 						}
 					} else {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 					}
 				break;
 				case 0x00://path+rotation?
 					if(lolo.bp_24->dwMustInit == 1) {//else 005EBAC9
 						if(lolo.bp_24->f_50[0x11])
-							C_005E94E5(lolo.bp_24->f_50[0x11]);//play SFX
-						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//start path?
+							C_005E94E5(lolo.bp_24->f_50[0x11]);//"Sfx":play SFX
+						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//[local]start path?
 						lolo.bp_68->pPath = D_00C3FB60;
 						lolo.bp_68->dwPathLength = D_00C476E0;
 						lolo.bp_24->dwMustInit = 0;
@@ -436,7 +437,7 @@ void C_005EB5CF() {
 						lolo.bp_24->dwHP = 0;
 					//-- --
 					if(lolo.bp_24->dwHP) {
-						C_005EADE6(lolo.bp_24->f_28, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//update path?
+						C_005EADE6(lolo.bp_24->f_28, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//[local]update path?
 						//
 						//
 						//
@@ -446,17 +447,17 @@ void C_005EB5CF() {
 						lolo.bp_68->sRot.vz += lolo.bp_24->f_50[5];
 						//-- hit management --
 						if(lolo.bp_24->dwIsHit)
-							C_005ED528(lolo.bp_68);//object is hit
+							C_005ED528(lolo.bp_68);//[local]object is hit
 						//-- --
 					} else {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 					}
 				break;
 				case 0x01://follow path?
 					if(lolo.bp_24->dwMustInit == 1) {//else 005EBC68
 						if(lolo.bp_24->f_50[0x11])
-							C_005E94E5(lolo.bp_24->f_50[0x11]);//play SFX
-						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//start path?
+							C_005E94E5(lolo.bp_24->f_50[0x11]);//"Sfx":play SFX
+						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//[local]start path?
 						lolo.bp_68->pPath = D_00C3FB60;
 						lolo.bp_68->dwPathLength = D_00C476E0;
 						lolo.bp_24->dwMustInit = 0;
@@ -480,8 +481,8 @@ void C_005EB5CF() {
 						lolo.bp_24->dwHP = 0;
 					//-- --
 					if(lolo.bp_24->dwHP) {
-						C_005EADE6(lolo.bp_24->f_28, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//update path?
-						C_005EADE6((lolo.bp_24->f_28 + (1 << 16)) % ((lolo.bp_68->dwPathLength - 1) << 16), lolo.bp_68->pPath, &lolo.bp_48, 0);//update path?
+						C_005EADE6(lolo.bp_24->f_28, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//[local]update path?
+						C_005EADE6((lolo.bp_24->f_28 + (1 << 16)) % ((lolo.bp_68->dwPathLength - 1) << 16), lolo.bp_68->pPath, &lolo.bp_48, 0);//[local]update path?
 						lolo.deltaX = lolo.bp_48.vx - lolo.bp_68->sPos.vx;
 						lolo.deltaY = lolo.bp_48.vy - lolo.bp_68->sPos.vy;
 						lolo.deltaZ = lolo.bp_48.vz - lolo.bp_68->sPos.vz;
@@ -490,17 +491,17 @@ void C_005EB5CF() {
 						lolo.bp_68->sRot.vz = 0;
 						//-- hit management --
 						if(lolo.bp_24->dwIsHit)
-							C_005ED528(lolo.bp_68);//object is hit
+							C_005ED528(lolo.bp_68);//[local]object is hit
 						//-- --
 					} else {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 					}
 				break;
 				case 0x0a://player's car?
 					if(lolo.bp_24->dwMustInit == 1) {//else 005EBE74
 						if(lolo.bp_24->f_50[0x11])
-							C_005E94E5(lolo.bp_24->f_50[0x11]);//play SFX
-						C_005EAC30(0, 1);//start path?
+							C_005E94E5(lolo.bp_24->f_50[0x11]);//"Sfx":play SFX
+						C_005EAC30(0, 1);//[local]start path?
 						lolo.bp_68->pPath = D_00C3FB60;
 						lolo.bp_68->dwPathLength = D_00C476E0;
 						lolo.bp_24->dwMustInit = 0;
@@ -528,23 +529,23 @@ void C_005EB5CF() {
 						C_005EA194(D_00C3F778 + 0x3fffc, 10, &(lolo.bp_68->sPos), &(lolo.bp_68->sRot));//compute camera pos/rot vectors?
 						//-- hit management --
 						if(lolo.bp_24->dwIsHit)
-							C_005ED528(lolo.bp_68);//object is hit
+							C_005ED528(lolo.bp_68);//[local]object is hit
 						//-- --
 					} else {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 					}
 				break;
 				case 0x04://falling object?
 					if(lolo.bp_24->dwMustInit == 1) {//else 005EBFCA
 						if(lolo.bp_24->f_50[0x11])
-							C_005E94E5(lolo.bp_24->f_50[0x11]);//play SFX
-						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//start path?
+							C_005E94E5(lolo.bp_24->f_50[0x11]);//"Sfx":play SFX
+						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//[local]start path?
 						lolo.bp_68->pPath = D_00C3FB60;
 						lolo.bp_68->dwPathLength = D_00C476E0;
 						lolo.bp_24->dwMustInit = 0;
 						lolo.bp_24->dwHP = 1;
 						lolo.bp_24->dwIsHit = 0;
-						C_005EADE6(0, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//update path?
+						C_005EADE6(0, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//[local]update path?
 					}
 					//-- --
 					if(lolo.bp_24->f_50[2] < D_00C3F75C)
@@ -559,17 +560,17 @@ void C_005EB5CF() {
 							lolo.bp_24->dwHP = 0;
 						//-- hit management --
 						if(lolo.bp_24->dwIsHit)
-							C_005ED528(lolo.bp_68);//object is hit
+							C_005ED528(lolo.bp_68);//[local]object is hit
 						//-- --
 					} else {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 					}
 				break;
 				case 0x05://welcome post & pole/spotlights
 					if(lolo.bp_24->dwMustInit == 1) {//else 005EC117
 						if(lolo.bp_24->f_50[0x11])
-							C_005E94E5(lolo.bp_24->f_50[0x11]);//play SFX
-						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//start path?
+							C_005E94E5(lolo.bp_24->f_50[0x11]);//"Sfx":play SFX
+						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//[local]start path?
 						lolo.bp_68->pPath = D_00C3FB60;
 						lolo.bp_68->dwPathLength = D_00C476E0;
 						lolo.bp_24->dwMustInit = 0;
@@ -602,26 +603,26 @@ void C_005EB5CF() {
 						lolo.bp_24->f_50[0xe] = 0;
 					//-- --
 					if(lolo.bp_24->dwHP) {
-						C_005EADE6(lolo.bp_24->f_28, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//update path?
+						C_005EADE6(lolo.bp_24->f_28, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//[local]update path?
 						//-- hit management --
 						if(lolo.bp_24->dwIsHit) {
 							if(lolo.bp_24->f_50[0xa] != 5)
-								C_005ED528(lolo.bp_68);//object is hit
+								C_005ED528(lolo.bp_68);//[local]object is hit
 							else if(D_00C3F768 < 0x4015)
-								C_005ED528(lolo.bp_68);//object is hit
+								C_005ED528(lolo.bp_68);//[local]object is hit
 							if(lolo.bp_24->f_50[0xa] == 5)
 								lolo.bp_24->f_50[0xe] = 1;
 						}
 						//-- --
 					} else {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 					}
 				break;
 				case 0x02://balloon ascending?
 					if(lolo.bp_24->dwMustInit == 1) {//else 005EC36D
 						if(lolo.bp_24->f_50[0x11])
-							C_005E94E5(lolo.bp_24->f_50[0x11]);//play SFX
-						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//start path?
+							C_005E94E5(lolo.bp_24->f_50[0x11]);//"Sfx":play SFX
+						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//[local]start path?
 						lolo.bp_68->pPath = D_00C3FB60;
 						lolo.bp_68->dwPathLength = D_00C476E0;
 						lolo.bp_24->dwMustInit = 0;
@@ -632,7 +633,7 @@ void C_005EB5CF() {
 						lolo.bp_24->f_30 = 0;
 						lolo.bp_24->f_34 = (lolo.bp_68->dwPathLength - 1) << 16;
 						setVector(&(lolo.bp_68->sRot), 0, 0, 0);
-						C_005EADE6(0, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//update path?
+						C_005EADE6(0, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//[local]update path?
 					}
 					lolo.bp_24->f_30 += lolo.bp_24->dwSpeed;
 					if(lolo.bp_24->f_30 > lolo.bp_24->f_34)
@@ -648,13 +649,13 @@ void C_005EB5CF() {
 					lolo.bp_68->sRot.vx = lolo.bp_24->f_2c;
 					lolo.bp_68->sRot.vy += lolo.bp_24->f_50[4];
 					if(lolo.bp_24->dwHP) {
-						C_005EADE6(lolo.bp_24->f_30, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//update path?
+						C_005EADE6(lolo.bp_24->f_30, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//[local]update path?
 						//-- hit management --
 						if(lolo.bp_24->dwIsHit)
-							C_005ED528(lolo.bp_68);//object is hit
+							C_005ED528(lolo.bp_68);//[local]object is hit
 						//-- --
 					} else {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 					}
 				break;
 				case 0xe6://unused?
@@ -670,16 +671,16 @@ void C_005EB5CF() {
 					if(lolo.bp_24->dwHP) {
 						//-- hit management --
 						if(lolo.bp_24->dwIsHit)
-							C_005ED528(lolo.bp_68);//object is hit
+							C_005ED528(lolo.bp_68);//[local]object is hit
 						//-- --
 					} else {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 					}
 				break;
 				case 0x07://rotating?
 				case 0x0d://rotating?
 					if(lolo.bp_24->dwMustInit == 1) {//else 005EC56E
-						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//start path?
+						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//[local]start path?
 						lolo.bp_68->pPath = D_00C3FB60;
 						lolo.bp_68->dwPathLength = D_00C476E0;
 						lolo.bp_24->dwMustInit = 0;
@@ -688,7 +689,7 @@ void C_005EB5CF() {
 						lolo.bp_68->sRot.vx = lolo.bp_24->f_50[3];
 						lolo.bp_68->sRot.vy = lolo.bp_24->f_50[4];
 						lolo.bp_68->sRot.vz = 0;
-						C_005EADE6(0, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//update path?
+						C_005EADE6(0, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//[local]update path?
 						lolo.bp_24->f_28 = 0;
 					}
 					//-- --
@@ -700,17 +701,17 @@ void C_005EB5CF() {
 					if(lolo.bp_24->dwHP) {
 						//-- hit management --
 						if(lolo.bp_24->dwIsHit)
-							C_005ED528(lolo.bp_68);//object is hit
+							C_005ED528(lolo.bp_68);//[local]object is hit
 						//-- --
 					} else {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 					}
 				break;
 				case 0x0b://generate an explosion(after flying saucer)?
-					C_005E94E5(0x08e/*big kaboum*/);//play SFX
+					C_005E94E5(0x08e/*big kaboum*/);//"Sfx":play SFX
 					for(lolo.j = 0; lolo.j < lolo.bp_24->f_50[3]; lolo.j ++)
-						C_005EB566(13382, -10000, 8395, 0x0c, 0x2a);//create new object[2]
-					C_005EB2DF(lolo.bp_68);//release object
+						C_005EB566(13382, -10000, 8395, 0x0c, 0x2a);//[local]create new object[2]
+					C_005EB2DF(lolo.bp_68);//[local]release object
 				//break;//bug?object 0x0b didn't morph into a 0x0c I think
 				case 0x0c://manage explosion particles(after flying saucer)?
 					if(lolo.bp_24->dwMustInit == 1) {//else 005EC6C0
@@ -733,18 +734,18 @@ void C_005EB5CF() {
 					lolo.bp_68->sRot.vz += 200;
 					lolo.bp_24->dwHP --;
 					if(lolo.bp_24->dwHP == 0)
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 				break;
 				case 0x08://firework[main]
 					if(lolo.bp_24->dwMustInit == 1) {//else 005EC7EC
-						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//start path?
+						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//[local]start path?
 						lolo.bp_68->pPath = D_00C3FB60;
 						lolo.bp_68->dwPathLength = D_00C476E0;
 						lolo.bp_24->dwMustInit = 0;
 						lolo.bp_24->dwHP = 1;
 						lolo.bp_24->dwIsHit = 0;
 						lolo.bp_24->f_28 = 0;
-						C_005EADE6(0, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//update path?
+						C_005EADE6(0, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//[local]update path?
 					}
 					//-- --
 					if(lolo.bp_24->f_50[2] < D_00C3F75C)
@@ -754,13 +755,13 @@ void C_005EB5CF() {
 						lolo.bp_68->sPos.vy -= lolo.bp_24->f_50[3];
 						lolo.bp_24->f_50[3] -= lolo.bp_24->f_50[4];
 						if(lolo.bp_24->f_50[3] < 0) {//else 005EC8A1
-							C_005E94E5(0x098/*kaboum*/);//play SFX
+							C_005E94E5(0x098/*kaboum*/);//"Sfx":play SFX
 							for(lolo.j = 0; lolo.j < 20; lolo.j ++)
-								C_005EB566(lolo.bp_68->sPos.vx, lolo.bp_68->sPos.vy, lolo.bp_68->sPos.vz, 0x09, RAND_RANGE0(0x44, 0x47));//create new object[2]
+								C_005EB566(lolo.bp_68->sPos.vx, lolo.bp_68->sPos.vy, lolo.bp_68->sPos.vz, 0x09, RAND_RANGE0(0x44, 0x47));//[local]create new object[2]
 							lolo.bp_24->dwHP = 0;
 						}
 					} else {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 					}
 				break;
 				case 0x09://firework[particle]
@@ -783,12 +784,12 @@ void C_005EB5CF() {
 					lolo.bp_68->sRot.vz += 200;
 					lolo.bp_24->dwHP --;
 					if(lolo.bp_24->dwHP == 0)
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 				break;
 				case 0x0e://lava[main]?
 					if(lolo.bp_24->dwMustInit == 1) {
-						C_005E94E5(0x00a/*boum*/);//play SFX
-						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//start path?
+						C_005E94E5(0x00a/*boum*/);//"Sfx":play SFX
+						C_005EAC30(lolo.bp_24->dwPathIndex, 0);//[local]start path?
 						lolo.bp_68->pPath = D_00C3FB60;
 						lolo.bp_68->dwPathLength = D_00C476E0;
 						lolo.bp_24->dwMustInit = 0;
@@ -796,7 +797,7 @@ void C_005EB5CF() {
 						lolo.bp_24->dwIsHit = 0;
 						lolo.bp_24->dwFrameCount = 0;
 						lolo.bp_24->f_28 = -70;
-						C_005EADE6(0, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//update path?
+						C_005EADE6(0, lolo.bp_68->pPath, &(lolo.bp_68->sPos), 0);//[local]update path?
 					}
 					lolo.bp_24->f_28 ++;
 					lolo.bp_24->dwFrameCount ++;
@@ -807,9 +808,9 @@ void C_005EB5CF() {
 								lolo.bp_68->sPos.vy + 500,
 								lolo.bp_68->sPos.vz + RAND_RANGE0(-50, 50),
 								0x0f, 0x2a
-							);//create new object[2]
+							);//[local]create new object[2]
 						}//end for
-						C_005EB566(lolo.bp_68->sPos.vx, lolo.bp_68->sPos.vy, lolo.bp_68->sPos.vz, 0x10, 0x29);//create new object[2]
+						C_005EB566(lolo.bp_68->sPos.vx, lolo.bp_68->sPos.vy, lolo.bp_68->sPos.vz, 0x10, 0x29);//[local]create new object[2]
 					}
 					if(lolo.bp_24->f_28 < 0)
 						lolo.bp_68->sRot.vy += 20;
@@ -823,10 +824,10 @@ void C_005EB5CF() {
 					if(lolo.bp_24->dwHP) {
 						//-- hit management --
 						if(lolo.bp_24->dwIsHit)
-							C_005ED528(lolo.bp_68);//object is hit
+							C_005ED528(lolo.bp_68);//[local]object is hit
 						//-- --
 					} else {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 					}
 				break;
 				case 0x0f://lava[particle 1]?
@@ -850,7 +851,7 @@ void C_005EB5CF() {
 					lolo.bp_68->sPos.vz += lolo.bp_24->f_2c;
 					lolo.bp_24->dwHP --;
 					if(lolo.bp_24->dwHP == 0)
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 				break;
 				case 0x10://lava[particle 2]?
 					if(lolo.bp_24->dwMustInit == 1) {
@@ -868,7 +869,7 @@ void C_005EB5CF() {
 					}
 					lolo.bp_24->dwHP --;
 					if(lolo.bp_24->dwHP == 0)
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 				break;
 				case 0x03://starfield?
 					lolo.bp_68->sPos.vx = D_00C3F8E8.vx;
@@ -877,7 +878,7 @@ void C_005EB5CF() {
 					lolo.bp_68->sRot.vx = 0;
 					lolo.bp_68->sRot.vy = 0;
 					lolo.bp_68->sRot.vz = 0;
-					lolo.bp_38 = 1000;//unused?
+					lolo.bp_38_unused = 1000;
 				break;
 				case 0xc9://create impacts(seems unused)?
 					if(lolo.bp_24->dwMustInit == 1) {
@@ -888,10 +889,10 @@ void C_005EB5CF() {
 					} else {
 						lolo.bp_24->dwFrameCount ++;
 					}
-					C_005EB566(lolo.bp_68->sPos.vx, lolo.bp_68->sPos.vy, lolo.bp_68->sPos.vz, 0xca, 0x2a);//create new object[2]
+					C_005EB566(lolo.bp_68->sPos.vx, lolo.bp_68->sPos.vy, lolo.bp_68->sPos.vz, 0xca, 0x2a);//[local]create new object[2]
 					lolo.bp_24->dwHP --;
 					if(lolo.bp_24->dwHP == 0)
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 				break;
 				case 0xca://impact star?
 					if(lolo.bp_24->dwMustInit == 1) {
@@ -913,7 +914,7 @@ void C_005EB5CF() {
 					lolo.bp_68->sRot.vz += 20;
 					lolo.bp_24->dwHP --;
 					if(lolo.bp_24->dwHP == 0)
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 				break;
 				case 0xcb://impact star(for flying saucer)?
 					if(lolo.bp_24->dwMustInit == 1) {
@@ -935,7 +936,7 @@ void C_005EB5CF() {
 					lolo.bp_68->sRot.vz += 0;
 					lolo.bp_24->dwHP --;
 					if(lolo.bp_24->dwHP == 0)
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 				break;
 				case 0xff://speed changer?
 					if(lolo.bp_24->dwMustInit == 1) {
@@ -949,11 +950,11 @@ void C_005EB5CF() {
 					//-- create goal --
 					if(D_00C3F768 < 0) {
 						D_00C3F768 = 0;
-						C_005EB566(0, 0, 0, 0xfd, 0x1d);//create new object[2]
+						C_005EB566(0, 0, 0, 0xfd, 0x1d);//[local]create new object[2]
 					}
 					//-- --
 					if(lolo.bp_24->dwFrameCount > lolo.bp_24->f_50[1])
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 				break;
 				case 0xfe://blocker -- flying saucer?
 					if(lolo.bp_24->dwMustInit == 1) {
@@ -974,7 +975,7 @@ void C_005EB5CF() {
 					if((clock() - lolo.bp_24->f_2c) / 1000 > lolo.bp_24->f_50[0] / 60)
 						lolo.bp_24->f_28 = 1;
 					if(lolo.bp_24->f_30 > lolo.bp_24->f_50[2])
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 				break;
 				case 0xfc://blocker -- start?
 					if(lolo.bp_24->dwMustInit == 1) {
@@ -983,14 +984,14 @@ void C_005EB5CF() {
 						D_00C3F768 = 0;
 						D_00C3F764 = 1;
 						//-- create starfield --
-						C_005EB566(0, 0, 0, 0x03, 0x3b);//create new object[2]
+						C_005EB566(0, 0, 0, 0x03, 0x3b);//[local]create new object[2]
 					} else {
 						lolo.bp_24->dwFrameCount ++;
 					}
 					lolo.bAlpha = 0xff - (lolo.bp_24->dwFrameCount * 2);
 					C_005EA77E(lolo.bAlpha);//draw alpha quad
 					if(lolo.bp_24->dwFrameCount > 0x7d) {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 						D_00C3F768 = 0x4000;
 					}
 				break;
@@ -999,7 +1000,7 @@ void C_005EB5CF() {
 						lolo.bp_24->dwMustInit = 0;
 						lolo.bp_24->dwFrameCount = 0;
 						D_00C3F768 = 0;
-						C_005E9436();//fade out music/sfx
+						C_005E9436();//"Sfx":fade out music/sfx
 					} else {
 						C_00744B13();//sound:refresh trans?
 						lolo.bp_24->dwFrameCount ++;
@@ -1007,7 +1008,7 @@ void C_005EB5CF() {
 					lolo.bAlpha = lolo.bp_24->dwFrameCount * 2;
 					C_005EA77E(lolo.bAlpha);//draw alpha quad
 					if(lolo.bp_24->dwFrameCount > 0x7f) {
-						C_005EB2DF(lolo.bp_68);//release object
+						C_005EB2DF(lolo.bp_68);//[local]release object
 						D_00C3F768 = 0x4000;
 						D_00C3F764 = 0;
 						D_00C3F774 = 1;//reached the end?
@@ -1018,9 +1019,9 @@ void C_005EB5CF() {
 						D_00C3F930.f_028.f_50[0] = 300;
 						D_00C3F930.f_028.f_50[1] = 400;
 						D_00C3F930.f_028.f_50[2] = 0;
-						C_005EB566(lolo.bp_68->sPos.vx, lolo.bp_68->sPos.vy, lolo.bp_68->sPos.vz, 0xff, 0x1e);//create new object[2]
+						C_005EB566(lolo.bp_68->sPos.vx, lolo.bp_68->sPos.vy, lolo.bp_68->sPos.vz, 0xff, 0x1e);//[local]create new object[2]
 					}
-					C_005EB2DF(lolo.bp_68);//release object
+					C_005EB2DF(lolo.bp_68);//[local]release object
 				break;
 			}//end switch --
 //005ED34D
@@ -1028,11 +1029,11 @@ void C_005EB5CF() {
 			C_00661939(&(lolo.bp_68->pNode->sMatrixWorld));//psx:identity
 			//-- .rotation --
 			if(lolo.bp_68->sRot.vx || lolo.bp_68->sRot.vy || lolo.bp_68->sRot.vz) {//else 005ED3F5
-				if(lolo.dwRotationType == 0)
+				if(lolo.cRotationType == 0)
 					C_005EA099(&(lolo.bp_68->sRot), &(lolo.bp_68->pNode->sMatrixWorld));//"RotMatrixZXY"?
-				else if(lolo.dwRotationType == 1)
-					psx_RotMatrixXYZ(&(lolo.bp_68->sRot), &(lolo.bp_68->pNode->sMatrixWorld));
-				else if(lolo.dwRotationType == 2)
+				else if(lolo.cRotationType == 1)
+					psx_RotMatrix(&(lolo.bp_68->sRot), &(lolo.bp_68->pNode->sMatrixWorld));
+				else if(lolo.cRotationType == 2)
 					psx_RotMatrixZYX(&(lolo.bp_68->sRot), &(lolo.bp_68->pNode->sMatrixWorld));
 			}
 			//-- .translation --
@@ -1048,9 +1049,9 @@ void C_005EB5CF() {
 	}//end for
 }
 
-void C_005ED5AC(struct t_coaster_GameObject *);//destruction animation
+void C_005ED5AC(struct t_coaster_GameObject *);//[local]destruction animation
 
-//object is hit
+//[local]object is hit
 void C_005ED528(struct t_coaster_GameObject *bp08) {
 	struct {
 		DECL_char(local_2);
@@ -1063,13 +1064,13 @@ void C_005ED528(struct t_coaster_GameObject *bp08) {
 		lolo.local_2 = 1;
 	lolo.local_1->f_50[0xd] -= lolo.local_2;
 	if(lolo.local_1->f_50[0xd] < 0)
-		C_005ED5AC(bp08);//destruction animation
+		C_005ED5AC(bp08);//[local]destruction animation
 	else
 		//impact stars
-		C_005EB566(bp08->sPos.vx, bp08->sPos.vy, bp08->sPos.vz, 0xca, 0x3f);//create new object[2]
+		C_005EB566(bp08->sPos.vx, bp08->sPos.vy, bp08->sPos.vz, 0xca, 0x3f);//[local]create new object[2]
 }
 
-//destruction animation
+//[local]destruction animation
 void C_005ED5AC(struct t_coaster_GameObject *bp08) {
 	struct {
 		struct t_coaster_ObjectState *local_2;
@@ -1080,10 +1081,10 @@ void C_005ED5AC(struct t_coaster_GameObject *bp08) {
 	//-- stars --
 	if(lolo.local_2->f_50[0xa] == 1) {//else 005ED690
 		D_00C3F74C += lolo.local_2->f_50[0];
-		C_005E94E5(lolo.local_2->f_50[0x12]);//play SFX
+		C_005E94E5(lolo.local_2->f_50[0x12]);//"Sfx":play SFX
 		lolo.local_2->dwHP = 0;
 		for(lolo.i = 0; lolo.i < 3; lolo.i ++)
-			C_005EB566(bp08->sPos.vx, bp08->sPos.vy, bp08->sPos.vz, 0xca, RAND_RANGE0(0x3f, 0x42));//create new object[2]
+			C_005EB566(bp08->sPos.vx, bp08->sPos.vy, bp08->sPos.vz, 0xca, RAND_RANGE0(0x3f, 0x42));//[local]create new object[2]
 		//-- last score info --
 		D_00C3F76C = bp08->pNode->wModelId;
 		D_00C3F6F4 = lolo.local_2->f_50[0];
@@ -1094,10 +1095,10 @@ void C_005ED5AC(struct t_coaster_GameObject *bp08) {
 	//-- crystal --
 	if(lolo.local_2->f_50[0xa] == 2) {//else 005ED765
 		D_00C3F74C += lolo.local_2->f_50[0];
-		C_005E94E5(lolo.local_2->f_50[0x12]);//play SFX
+		C_005E94E5(lolo.local_2->f_50[0x12]);//"Sfx":play SFX
 		lolo.local_2->dwHP = 0;
 		for(lolo.i = 0; lolo.i < 3; lolo.i ++)
-			C_005EB566(bp08->sPos.vx, bp08->sPos.vy, bp08->sPos.vz, 0xcb, RAND_RANGE0(0x3c, 0x3f));//create new object[2]
+			C_005EB566(bp08->sPos.vx, bp08->sPos.vy, bp08->sPos.vz, 0xcb, RAND_RANGE0(0x3c, 0x3f));//[local]create new object[2]
 		//-- last score info --
 		D_00C3F76C = bp08->pNode->wModelId;
 		D_00C3F6F4 = lolo.local_2->f_50[0];
@@ -1113,7 +1114,7 @@ void C_005ED5AC(struct t_coaster_GameObject *bp08) {
 	//-- "pop" --
 	if(lolo.local_2->f_50[0xa] == 4) {
 		D_00C3F74C += lolo.local_2->f_50[0];
-		C_005E94E5(lolo.local_2->f_50[0x12]);//play SFX
+		C_005E94E5(lolo.local_2->f_50[0x12]);//"Sfx":play SFX
 		lolo.local_2->dwHP = 0;
 		//
 		//
@@ -1127,10 +1128,10 @@ void C_005ED5AC(struct t_coaster_GameObject *bp08) {
 	//-- lot of stars? --
 	if(lolo.local_2->f_50[0xa] == 5) {//else 005ED8EC
 		D_00C3F74C += lolo.local_2->f_50[0];
-		C_005E94E5(lolo.local_2->f_50[0x12]);//play SFX
+		C_005E94E5(lolo.local_2->f_50[0x12]);//"Sfx":play SFX
 		lolo.local_2->dwHP = 0;
 		for(lolo.i = 0; lolo.i < 100; lolo.i ++)
-			C_005EB566(bp08->sPos.vx, bp08->sPos.vy, bp08->sPos.vz, 0xcb, RAND_RANGE0(0x3f, 0x42));//create new object[2]
+			C_005EB566(bp08->sPos.vx, bp08->sPos.vy, bp08->sPos.vz, 0xcb, RAND_RANGE0(0x3f, 0x42));//[local]create new object[2]
 		//-- last score info --
 		D_00C3F76C = bp08->pNode->wModelId;
 		D_00C3F6F4 = lolo.local_2->f_50[0];

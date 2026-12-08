@@ -5,7 +5,7 @@
 */
 //coaster -- "static" objects
 
-#include "ff7.h"
+#include "../ff7.h"
 #include "coaster_data.h"
 ////////////////////////////////////////
 unsigned short *D_00C476E8;//"remove track elements" script
@@ -25,7 +25,7 @@ unsigned short *D_00C5BF3C;//"add track elemens" script
 unsigned D_00C5BF40;//previous script/rail position
 unsigned short D_00C5BF44;//head of D_00C503B0
 ////////////////////////////////////////
-//init track/background lists
+//"track/background lists":init module
 void C_005ED8F0() {
 	struct t_coaster_LinkedList *local_2;
 	int i;//local_1
@@ -54,10 +54,10 @@ void C_005ED8F0() {
 	D_00C5BF34 = 1;
 }
 
-void C_005EDE71(unsigned short);//add background triangle
-void C_005EDF18(unsigned short);//remove background triangle
-void C_005EDFE7(unsigned short);//add track element
-void C_005EE09A(unsigned short);//remove track element
+void C_005EDE71(unsigned short);//[local]add background triangle
+void C_005EDF18(unsigned short);//[local]remove background triangle
+void C_005EDFE7(unsigned short);//[local]add track element
+void C_005EE09A(unsigned short);//[local]remove track element
 
 void __005EDA91(int bp08) {
 	struct {
@@ -82,13 +82,13 @@ void __005EDA91(int bp08) {
 			lolo.wIdTriangle = *(D_00C50390 ++);
 			if(lolo.wIdTriangle == 0xffff)
 				break;
-			C_005EDE71(lolo.wIdTriangle);//add background triangle
+			C_005EDE71(lolo.wIdTriangle);//[local]add background triangle
 		}
 		while(1) {
 			lolo.wIdTriangle = *(D_00C50398 ++);
 			if(lolo.wIdTriangle == 0xffff)
 				break;
-			C_005EDF18(lolo.wIdTriangle);//remove background triangle
+			C_005EDF18(lolo.wIdTriangle);//[local]remove background triangle
 		}
 	}//end for
 	for(lolo.i = 0; lolo.i < lolo.bp_08; lolo.i ++) {
@@ -96,13 +96,13 @@ void __005EDA91(int bp08) {
 			lolo.wIdTrack = *(D_00C5BF3C ++);
 			if(lolo.wIdTrack == 0xffff)
 				break;
-			C_005EDFE7(lolo.wIdTrack);//add track element
+			C_005EDFE7(lolo.wIdTrack);//[local]add track element
 		}
 		while(1) {
 			lolo.wIdTrack = *(D_00C476E8 ++);
 			if(lolo.wIdTrack == 0xffff)
 				break;
-			C_005EE09A(lolo.wIdTrack);//remove track element
+			C_005EE09A(lolo.wIdTrack);//[local]remove track element
 		}
 	}//end for
 	//-- --
@@ -111,7 +111,7 @@ void __005EDA91(int bp08) {
 	//-- --
 }
 
-//prepare track/background lists
+//"track/background lists":prepare
 void C_005EDC59(int bp08) {
 	struct {
 		DECL_unsigned_short(wIdTrack);//bp_14
@@ -134,7 +134,7 @@ void C_005EDC59(int bp08) {
 			lolo.wIdTriangle = *(D_00C50390 ++);
 			if(lolo.wIdTriangle == 0xffff)
 				break;
-			C_005EDE71(lolo.wIdTriangle);//add background triangle
+			C_005EDE71(lolo.wIdTriangle);//[local]add background triangle
 		}
 		//
 		//
@@ -148,7 +148,7 @@ void C_005EDC59(int bp08) {
 			lolo.wIdTrack = *(D_00C5BF3C ++);
 			if(lolo.wIdTrack == 0xffff)
 				break;
-			C_005EDFE7(lolo.wIdTrack);//add track element
+			C_005EDFE7(lolo.wIdTrack);//[local]add track element
 		}
 		//
 		//
@@ -159,7 +159,7 @@ void C_005EDC59(int bp08) {
 	}//end for
 }
 
-//"clean" track/background lists
+//"track/background lists":"clean"
 void C_005EDD82() {
 	struct {
 		DECL_unsigned_short(wIdTrack);//bp_0c
@@ -178,7 +178,7 @@ void C_005EDD82() {
 			lolo.wIdTriangle = *(D_00C50398 ++);
 			if(lolo.wIdTriangle == 0xffff)
 				break;
-			C_005EDF18(lolo.wIdTriangle);//remove background triangle
+			C_005EDF18(lolo.wIdTriangle);//[local]remove background triangle
 		}
 	}//end for
 	for(lolo.i = 0; lolo.i < D_00C503A0; lolo.i ++) {
@@ -192,7 +192,7 @@ void C_005EDD82() {
 			lolo.wIdTrack = *(D_00C476E8 ++);
 			if(lolo.wIdTrack == 0xffff)
 				break;
-			C_005EE09A(lolo.wIdTrack);//remove track element
+			C_005EE09A(lolo.wIdTrack);//[local]remove track element
 		}
 	}//end for
 	//-- --
@@ -201,7 +201,7 @@ void C_005EDD82() {
 	//-- --
 }
 
-//add background triangle
+//[local]add background triangle
 void C_005EDE71(unsigned short wIdTriangle/*bp08*/) {
 	struct {
 		DECL_unsigned_short(wNext_unused);//local_2
@@ -229,7 +229,7 @@ void C_005EDE71(unsigned short wIdTriangle/*bp08*/) {
 	}
 }
 
-//remove background triangle
+//[local]remove background triangle
 void C_005EDF18(unsigned short wIdTriangle/*bp08*/) {
 	struct {
 		DECL_unsigned_short(wNext);//local_2
@@ -251,7 +251,7 @@ void C_005EDF18(unsigned short wIdTriangle/*bp08*/) {
 	D_00C5039C --;
 }
 
-//add track element
+//[local]add track element
 void C_005EDFE7(unsigned short wIdTrack/*bp08*/) {
 	if(D_00C5BF30 == 0) {
 		//list is empty
@@ -270,7 +270,7 @@ void C_005EDFE7(unsigned short wIdTrack/*bp08*/) {
 	}
 }
 
-//remove track element
+//[local]remove track element
 void C_005EE09A(unsigned short wIdTrack/*bp08*/) {
 	struct {
 		DECL_unsigned_short(wNext);//local_2

@@ -3,10 +3,11 @@
 	(c) 1997 Square
 	decompiled by ergonomy_joe in 2018
 */
-//coaster --
+//coaster -- Nodes
 
-#include "ff7.h"
+#include "../ff7.h"
 #include "coaster_data.h"
+#include "../07_FF7LIB/psx.h"
 ////////////////////////////////////////
 struct t_coaster_Node D_00C5D360[0xa];//Tails(right)
 struct t_coaster_Node D_00C5D590[0xc8];//Nodes pool
@@ -15,13 +16,13 @@ short D_00C60188;//last attributed index
 short D_00C60190[0xc8];//indexes pool
 struct t_coaster_Node D_00C60320[0xa];//Heads(left)
 ////////////////////////////////////////
-void C_005EF281(struct t_coaster_Node *, short);//init node(called for TOP only)
+void C_005EF281(struct t_coaster_Node *, short);//[local]init node(called for TOP only)
 
-//init this module
+//"Node":init module
 void C_005EF1C0() {
 	int i;
 
-	C_005EF281(&D_00C60150, 0);//init node(called for TOP only)
+	C_005EF281(&D_00C60150, 0);//[local]init node(called for TOP only)
 	D_00C60150.wDepth = 0;
 	D_00C60188 = 0;
 	for(i = 0; i < 0xc8; i ++)
@@ -33,10 +34,10 @@ void C_005EF1C0() {
 		//-- --
 		D_00C5D360[i].pPrev = &(D_00C60320[i]);
 		D_00C5D360[i].pNext = 0;
-	}
+	}//end for
 }
 
-//init node(called for TOP only)
+//[local]init node(called for TOP only)
 void C_005EF281(struct t_coaster_Node *pNode/*bp08*/, short wIndex/*bp0c*/) {
 	pNode->sMatrixWorld.t[0] = 0;
 	pNode->sMatrixWorld.t[1] = 0;
@@ -52,10 +53,10 @@ void C_005EF281(struct t_coaster_Node *pNode/*bp08*/, short wIndex/*bp0c*/) {
 	pNode->pNext = 0;
 }
 
-short C_005EF3E0(void);//generate index
-void C_005EF42F(struct t_coaster_Node *, struct t_coaster_Node *);//insert in list
+short C_005EF3E0(void);//[local]generate index
+void C_005EF42F(struct t_coaster_Node *, struct t_coaster_Node *);//[local]insert in list
 
-//allocate "Node"
+//"Node":allocate
 struct t_coaster_Node *C_005EF31E(short wModelId/*bp08*/, struct t_coaster_Node *pParentNode/*bp0c*/, int dwX/*bp10*/, int dwY/*bp14*/, int dwZ/*bp18*/, short wAlpha/*bp1c*/, short wBeta/*bp20*/, short wGamma/*bp24*/) {
 	struct {
 		struct SVECTOR sRot;//local_4
@@ -63,9 +64,9 @@ struct t_coaster_Node *C_005EF31E(short wModelId/*bp08*/, struct t_coaster_Node 
 		DECL_short(wIndex);//local_1
 	}lolo;
 
-	lolo.wIndex = C_005EF3E0();//generate index
+	lolo.wIndex = C_005EF3E0();//[local]generate index
 	lolo.pNode = &(D_00C5D590[lolo.wIndex]);
-	C_005EF42F(lolo.pNode, pParentNode);//insert in list
+	C_005EF42F(lolo.pNode, pParentNode);//[local]insert in list
 	//-- --
 	lolo.pNode->pModel = D_00C5D0F0[wModelId];
 	lolo.pNode->wModelId = wModelId;
@@ -82,16 +83,16 @@ struct t_coaster_Node *C_005EF31E(short wModelId/*bp08*/, struct t_coaster_Node 
 	return lolo.pNode;
 }
 
-void C_005EF40C(short);//release index
-void C_005EF49E(struct t_coaster_Node *);//remove from list
+void C_005EF40C(short);//[local]release index
+void C_005EF49E(struct t_coaster_Node *);//[local]remove from list
 
-//release "Node"
+//"Node":release
 void C_005EF3BF(struct t_coaster_Node *pNode/*bp08*/) {
-	C_005EF49E(pNode);//remove from list
-	C_005EF40C(pNode->wIndex);//release index
+	C_005EF49E(pNode);//[local]remove from list
+	C_005EF40C(pNode->wIndex);//[local]release index
 }
 
-//generate index
+//[local]generate index
 short C_005EF3E0() {
 	short wIndex;
 
@@ -101,13 +102,13 @@ short C_005EF3E0() {
 	return wIndex;
 }
 
-//release index
+//[local]release index
 void C_005EF40C(short wIndex/*bp08*/) {
 	D_00C60190[wIndex] = D_00C60188;
 	D_00C60188 = wIndex;
 }
 
-//insert in list
+//[local]insert in list
 void C_005EF42F(struct t_coaster_Node *pNode/*bp08*/, struct t_coaster_Node *pParentNode/*bp0c*/) {
 	short wDepth;
 
@@ -121,7 +122,7 @@ void C_005EF42F(struct t_coaster_Node *pNode/*bp08*/, struct t_coaster_Node *pPa
 	D_00C5D360[wDepth].pPrev = pNode;
 }
 
-//remove from list
+//[local]remove from list
 void C_005EF49E(struct t_coaster_Node *pNode/*bp08*/) {
 	pNode->pPrev->pNext = pNode->pNext;
 	pNode->pNext->pPrev = pNode->pPrev;

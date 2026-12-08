@@ -5,7 +5,7 @@
 */
 //coaster -- main?
 
-#include "ff7.h"
+#include "../ff7.h"
 #include "coaster_data.h"
 ////////////////////////////////////////
 int D_009014A8 = 1;//display on/off flag
@@ -23,7 +23,7 @@ class Class_coaster_D8 *D_00C3F888;//renderer?
 //coaster:begin
 void C_005E98E0() {
 	C_006900FC(C_00407851(), D_00C3F7A8);//direct:change directory?
-	C_005E91B5();
+	C_005E91B5();//coaster.init
 	D_00C3F888 = new Class_coaster_D8();
 	//-- track camera --
 	D_00C3F870 = (struct SVECTOR *)D_00C3F738.getStream_inline(7);
@@ -34,9 +34,9 @@ void C_005E98E0() {
 	C_005EAAF3(1);//prepare data from stream #4?
 	D_00C3F878 = (struct SVECTOR *)D_00C3F8D0;
 	//-- --
-	C_005E938D();//start music/rail sound
+	C_005E938D();//"Sfx":start music/rail sound
 	//-- used for "last shoot score" --
-	D_00C3F880 = C_005EF31E(0x1e, &D_00C60150, 1200, 50, 3000, 0, 1000, 0);//allocate "Node"
+	D_00C3F880 = C_005EF31E(0x1e, &D_00C60150, 1200, 50, 3000, 0, 1000, 0);//"Node":allocate
 }
 
 //render objects + hit test
@@ -67,7 +67,7 @@ void C_005E99FB(struct t_coaster_Node *pNode/*bp08*/, struct t_coaster_GameObjec
 		psx_CompMatrix(&(pNode->sMatrixWorld), &D_00C3F8A0, &lolo.sMatrixWorld);
 	}
 	//-- --
-	lolo.local_27.pTriangles = pNode->pModel->pTriangles;
+	lolo.local_27.pTriangles_G3 = pNode->pModel->pTri_G3;
 	lolo.local_27.pModel = pNode->pModel;
 	D_00C3F888->C_005F27BF(&lolo.sMatrixWorld);//set world matrix
 	if(D_009014A8)
@@ -129,20 +129,20 @@ void C_005E9CB5(struct t_coaster_Node *pNode/*bp08*/) {
 		psx_CompMatrix(&(pNode->sMatrixWorld), &D_00C3F8A0, &lolo.sMatrixWorld);
 	}
 	//-- --
-	lolo.local_26.pTriangles = pNode->pModel->pTriangles;
+	lolo.local_26.pTriangles_G3 = pNode->pModel->pTri_G3;
 	lolo.local_26.pModel = pNode->pModel;
 	D_00C3F888->C_005F27BF(&lolo.sMatrixWorld);//set world matrix
 	if(D_009014A8)
 		D_00C3F888->C_005EFA3A(&lolo.local_26);//render object
 	//-- right beam --
-	lolo.local_27 = &(D_00C5D0F0[0x4f]->pTriangles[0].svect0);//D_00C5D22C
+	lolo.local_27 = &(D_00C5D0F0[0x4f]->pTri_G3[0].svect0);//D_00C5D22C
 	D_00C3F888->C_005EF9CA(lolo.local_27, lolo.aYX);//projection:triangle?
 	D_00C3F928 = (lolo.aYX[1] & 0xffff0000) >> 16;
 	D_00C3F918 = lolo.aYX[1] & 0x0000ffff;
 	D_00C3F924 = (lolo.aYX[2] & 0xffff0000) >> 16;
 	D_00C3F920 = lolo.aYX[2] & 0x0000ffff;
 	//-- left beam --
-	lolo.local_27 = &(D_00C5D0F0[0x4f]->pTriangles[1].svect0);//D_00C5D22C
+	lolo.local_27 = &(D_00C5D0F0[0x4f]->pTri_G3[1].svect0);//D_00C5D22C
 	D_00C3F888->C_005EF9CA(lolo.local_27, lolo.aYX);//projection:triangle?
 	D_00C3FB48 = (lolo.aYX[1] & 0xffff0000) >> 16;
 	D_00C3FB4C = lolo.aYX[1] & 0x0000ffff;
@@ -154,7 +154,7 @@ void C_005E9CB5(struct t_coaster_Node *pNode/*bp08*/) {
 void C_005E9E37(struct t_coaster_Node *pNode/*bp08*/) {
 	struct t_coaster_RenderInfo local_4;
 
-	local_4.pTriangles = pNode->pModel->pTriangles;
+	local_4.pTriangles_G3 = pNode->pModel->pTri_G3;
 	local_4.pModel = pNode->pModel;
 	D_00C3F888->C_005F27BF(&(pNode->sMatrixWorld));//set world matrix
 	if(D_009014A8)
@@ -165,11 +165,11 @@ void C_005E9E37(struct t_coaster_Node *pNode/*bp08*/) {
 void C_005E9E7E() {
 	struct {
 		DECL_unsigned_short(wIdTriangle);//local_3
-		struct t_coaster_Triangle *local_2;
-		struct t_coaster_Triangle *pTriangle;//local_1
+		struct t_coaster_Triangle_G3 *local_2;
+		struct t_coaster_Triangle_G3 *pTriangle;//local_1
 	}lolo;
 
-	lolo.local_2 = (struct t_coaster_Triangle *)D_00C3F738.getStream_inline(0xa);
+	lolo.local_2 = (struct t_coaster_Triangle_G3 *)D_00C3F738.getStream_inline(0xa);
 	if(D_00C5039C) {
 		lolo.wIdTriangle = D_00C5BF44;
 		D_00C3F888->C_005F27BF(&D_00C3F8A0);//set world matrix
@@ -257,6 +257,7 @@ struct MATRIX *C_005EA099(struct SVECTOR *pRot/*bp08*/, struct MATRIX *bp0c) {
 
 	return bp0c;
 }
+
 /*
 [vLTrack_1]--[vTrackMiddle_1]--[vRTrack_1]
      |                              |

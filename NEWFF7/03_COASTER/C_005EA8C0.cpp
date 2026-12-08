@@ -5,8 +5,9 @@
 */
 //coaster --
 
-#include "ff7.h"
+#include "../ff7.h"
 #include "coaster_data.h"
+#include "../07_FF7LIB/psx.h"
 ////////////////////////////////////////
 //this module or another ?
 struct MATRIX __009014B0 = {

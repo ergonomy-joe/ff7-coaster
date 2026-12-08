@@ -5,8 +5,9 @@
 */
 //coaster -- half space test?
 
-#include "ff7.h"
+#include "../ff7.h"
 #include "coaster_data.h"
+#include "../07_FF7LIB/psx.h"
 ////////////////////////////////////////
 struct {
 	/*00*/int dwLDistance,dwRDistance;//distance from origin//00C5D328/00C5D32C
@@ -30,7 +31,7 @@ struct {
 //Y axis:from top to bottom
 //Z axis:from near to far
 ////////////////////////////////////////
-//coaster.hit:init?
+//coaster.hit:init module
 void C_005EEA50() {
 	struct {
 		struct VECTOR vRightDown;// = { 160,  120, 256};//local_32

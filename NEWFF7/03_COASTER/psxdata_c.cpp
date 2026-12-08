@@ -5,10 +5,10 @@
 */
 #define __FF7FILE__ "C:\\FF7\\coaster\\psxdata_c.cpp"
 
-#include "ff7.h"
+#include "../ff7.h"
 #include "coaster_data.h"
 ////////////////////////////////////////
-/*C_005EE620*/int psxdata_c::init(const char *bp08, const char *bp0c) {
+/*005EE620*/int psxdata_c::init(const char *bp08, const char *bp0c) {
 	struct {
 		int i;//local_2
 		unsigned local_1;
@@ -35,7 +35,7 @@
 	return this->dwStatus;
 }
 
-/*C_005EE6CC*/void psxdata_c::clean() {
+/*005EE6CC*/void psxdata_c::clean() {
 	//
 	//
 	//
@@ -54,7 +54,7 @@ psxdata_c::~psxdata_c() {//C_005EE730
 	this->clean();
 }
 
-/*C_005EE743*/void *psxdata_c::load(const char *bp08, int *bp0c) {
+/*005EE743*/void *psxdata_c::load(const char *bp08, int *bp0c) {
 	void *local_2;
 	int local_1;
 

@@ -7,60 +7,48 @@
 #define __COASTER_DATA_H__
 
 ////////////////////////////////////////
-//TODO move those macros to main .h file
-#define setVector(v, _x, _y, _z) \
-	(v)->vx = _x, (v)->vy = _y, (v)->vz = _z	
-
-#define copyVector(v0, v1) \
-	(v0)->vx = (v1)->vx, (v0)->vy = (v1)->vy, (v0)->vz = (v1)->vz 
-
-#define addVector(v0, v1) \
-	(v0)->vx += (v1)->vx,	\
-	(v0)->vy += (v1)->vy,	\
-	(v0)->vz += (v1)->vz	
-////////////////////////////////////////
 struct t_coaster_LinkedList {//size 4
 	/*00*/unsigned short wPrev;
 	/*02*/unsigned short wNext;
 };
 
 struct t_coaster_ModelInfo {//size 0x14
-	/*00*/short wNumTri;
-	/*02*/short wNumQua;//[unused]
+	/*00*/short wNumTriG3;
+	/*02*/short wNumTriFT3;//[unused]
 	/*04*/struct SVECTOR f_04,f_0c;//some bounding info
 };
 
 //looks like "struct t_chocobo_data_DOMEG3"
-struct t_coaster_Triangle {//size 0x24
+//(Highway has a similar structure in unused resource)
+struct t_coaster_Triangle_G3 {//size 0x24
 	/*00*/struct SVECTOR svect0,svect1,svect2;
-	/*18*/tRGBA color0,color1,color2;
+	/*18*/struct CVECTOR color0,color1,color2;
 };
 
-//same size as "struct t_chocobo_data_DG4"
-struct t_coaster_Quad {//size 0x28
-	/*00*/char __00[0x28];
-/*
-	struct SVECTOR svect0,svect1,svect2,svect3;
-	tRGBA color0,color1;
-	//color2 and color3 are "hidden" in svect0.pad, svect1.pad, svect2.pad, color0.c.pad
-*/
+//(Highway has a similar structure in unused resource)
+struct t_coaster_Triangle_FT3 {//size 0x28
+	/*00*/struct SVECTOR svect0,svect1,svect2;
+	/*18*/struct CVECTOR color;
+	/*1c*/unsigned char u0,v0; unsigned short f_1e;//clut?
+	/*20*/unsigned char u1,v1; unsigned short f_22;//tpage?
+	/*24*/unsigned char u2,v2; unsigned short __26;//0
 };
 
 struct t_coaster_RenderInfo {//size 0x10
-	/*00*/struct t_coaster_Triangle *pTriangles;
+	/*00*/struct t_coaster_Triangle_G3 *pTriangles_G3;
 	/*04*/char __04[8];
 	/*0c*/struct t_coaster_Model *pModel;
 };
 
 struct t_coaster_Model {//size 0x20
-	/*00*/short wNumPoly;//[unused]wNumTri + wNum___
+	/*00*/short wNumPoly;//[unused]wNumTriG3 + wNumTriFT3
 	/*02*/short f_02;//[unused]set to 0
-	/*04*/short wNumTri;
-	/*06*/short wNumQua;//[unused]
+	/*04*/short wNumTriG3;
+	/*06*/short wNumTriFT3;//[unused]
 	/*08*/short f_08;//[unused]set to 0
 	/*0a*/char __0a[2];//padding?
-	/*0c*/struct t_coaster_Triangle *pTriangles;
-	/*10*/struct t_coaster_Quad *pQuads;//[unused]
+	/*0c*/struct t_coaster_Triangle_G3 *pTri_G3;
+	/*10*/struct t_coaster_Triangle_FT3 *pTri_FT3;//[unused]
 	/*14*/short f_14,f_16;//[unused]left,right boundind?
 	/*18*/short f_18,f_1a;//[unused]bottom, top boundind?
 	/*1c*/char __1c[4];//could it be z-axis bounding?
@@ -120,11 +108,11 @@ public:
 	/*0c*//*00C3F744*/int *pOffset;//"xbinadr.bin"
 	/*10*//*00C3F748*/int dwStatus;
 	//-- --
-	/*C_005EE620*/int init(const char *, const char *);
-	/*C_005EE6CC*/void clean(void);
+	/*005EE620*/int init(const char *, const char *);
+	/*005EE6CC*/void clean(void);
 	__inline psxdata_c(void):pData(0),dwStatus(0) {}
-	/*C_005EE730*/~psxdata_c(void);
-	/*C_005EE743*/void *load(const char *, int *);
+	/*005EE730*/~psxdata_c(void);
+	/*005EE743*/void *load(const char *, int *);
 	//-- --
 	__inline unsigned char *getStream_inline(int dwIndex/*bp08*/) {
 		int dwOffset;
@@ -180,8 +168,8 @@ public:
 	void C_005EFA3A(struct t_coaster_RenderInfo *);//render object
 	void C_005EFACA(struct t_coaster_RenderInfo *);//render object[for score]
 	void C_005EFB5A(struct SVECTOR *, struct SVECTOR *);
-	void C_005F0482(struct t_coaster_Triangle *);//render triangle[static]
-	void C_005F04D7(struct t_coaster_Triangle *, struct t_dx_sfx_e0 *, struct t_dx_sfx_e0 *, struct t_dx_sfx_e0 *, struct t_dx_sfx_e0 *, struct t_dx_sfx_xxx_08 *, struct t_dx_sfx_xxx_08 *);//render triangle[most of the 3D models]
+	void C_005F0482(struct t_coaster_Triangle_G3 *);//render triangle[static]
+	void C_005F04D7(struct t_coaster_Triangle_G3 *, struct t_dx_sfx_e0 *, struct t_dx_sfx_e0 *, struct t_dx_sfx_e0 *, struct t_dx_sfx_e0 *, struct t_dx_sfx_xxx_08 *, struct t_dx_sfx_xxx_08 *);//render triangle[most of the 3D models]
 	void C_005F09C4(void);//render "sight"
 	void C_005F0C81(void);//render "shoot beams"
 	void C_005F15C7(void);//render "shoot gauge"
@@ -196,18 +184,20 @@ public:
 	float C_005F2759(struct SVECTOR *, LPD3DMATRIX);//dot product with matrix column 3
 	void C_005F27BF(struct MATRIX *);//set world matrix
 	float C_005F2838(float);//get light ratio
-	unsigned C_005F2897(tRGBA *, float);//apply light ratio to color(from tRGBA to tBGRA)?
+	unsigned C_005F2897(struct CVECTOR *, float);//apply fog intensity to color(from CVECTOR to BGRA)
 	void C_005F2924(void);//"refresh" graphics
 };
 ////////////////////////////////////////
-extern void C_005E91B5(void);
-extern void C_005E92D8(void);//release psxdata_c/sounds
-extern void C_005E938D(void);//start music/rail sound
-extern void C_005E9436(void);//fade out music/sfx
-extern void C_005E94E5(short);//play SFX
-extern void C_005E96DA(short);//set laser SFX volume
-extern void C_005E9802(void);//refresh laser/rail SFX volumes
-extern void C_005E988B(void);//stop music/sfx
+//-- C_005E9150.cpp --
+extern void C_005E91B5(void);//coaster.init
+extern void C_005E92D8(void);//"Sfx":release psxdata_c/sounds
+extern void C_005E938D(void);//"Sfx":start music/rail sound
+extern void C_005E9436(void);//"Sfx":fade out music/sfx
+extern void C_005E94E5(short);//"Sfx":play SFX
+extern void C_005E96DA(short);//"Sfx":set laser SFX volume
+extern void C_005E9802(void);//"Sfx":refresh laser/rail SFX volumes
+extern void C_005E988B(void);//"Sfx":stop music/sfx
+//-- C_005E98E0.cpp --
 extern void C_005E98E0(void);//coaster:begin
 extern void C_005E99FB(struct t_coaster_Node *, struct t_coaster_GameObject *);//render objects + hit test
 extern void C_005E9CB5(struct t_coaster_Node *);//render "car"/compute "beams" projection?
@@ -225,22 +215,29 @@ extern void C_005EA7D0(void);//render 2D infos
 extern void C_005EA80A(void);//coaster:in pause
 extern void C_005EA82E(void);//coaster:"refresh" graphics
 extern void C_005EA847(void);//coaster:end
+//-- C_005EA8C0.cpp --
 extern void C_005EA8C0(void);//init this module
 extern void C_005EA973(void);//track matrix related
 extern void C_005EAAF3(int);//prepare data from stream #4?
-extern void C_005EAB70(void);//init this module
-extern void C_005EB5CF(void);//refresh game objects?
-extern void C_005ED8F0(void);//init track/background lists
-extern void C_005EDC59(int);//prepare track/background lists
-extern void C_005EDD82(void);//"clean" track/background lists
+//-- C_005EAB70.cpp --
+extern void C_005EAB70(void);//"Game Objects":init module
+extern void C_005EB5CF(void);//"Game Objects":refresh
+//-- C_005ED8F0.cpp --
+extern void C_005ED8F0(void);//"track/background lists":init module
+extern void C_005EDC59(int);//"track/background lists":prepare
+extern void C_005EDD82(void);//"track/background lists":"clean"
+//-- C_005EE150.cpp --
 extern void C_005EE150(void);//refresh input for coaster
-extern void C_005EE7F0(void);//(3d models)init this module
-extern struct t_coaster_Model *C_005EE8CF(int);//load/make model?
-extern void C_005EEA50(void);//coaster.hit:init?
+//-- C_005EE7F0.cpp --
+extern void C_005EE7F0(void);//"3d models":init module
+extern struct t_coaster_Model *C_005EE8CF(int);//"3d models":load/make model
+//-- C_005EEA50.cpp --
+extern void C_005EEA50(void);//coaster.hit:init module
 extern int C_005EECB5(struct VECTOR *);//coaster.hit:check some direction?
-extern void C_005EF1C0(void);//init this module
-extern struct t_coaster_Node *C_005EF31E(short, struct t_coaster_Node *, int, int, int, short, short, short);//allocate "Node"
-extern void C_005EF3BF(struct t_coaster_Node *);//release "Node"
+//-- C_005EF1C0.cpp --
+extern void C_005EF1C0(void);//"Node":init module
+extern struct t_coaster_Node *C_005EF31E(short, struct t_coaster_Node *, int, int, int, short, short, short);//"Node":allocate
+extern void C_005EF3BF(struct t_coaster_Node *);//"Node":release
 ////////////////////////////////////////
 extern int D_0090147C;
 extern int D_00901480;

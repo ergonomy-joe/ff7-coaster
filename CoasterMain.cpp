@@ -4,7 +4,7 @@
 	decompiled by ergonomy_joe in 2018
 */
 #include "NEWFF7/ff7.h"
-#include "NEWFF7/loadmenu.h"
+#include "NEWFF7/08_FF7MENU/loadmenu.h"
 
 #include <assert.h>
 ////////////////////////////////////////
@@ -97,11 +97,11 @@ short D_00CC0D84;
 struct t_loadmenu_10f4 D_00DBFD38;
 ////////////////////////////////////////
 //====---- coaster ----====
-extern void C_005E8E7E(struct t_aa0 *);//coaster[UPDATE][callback]
-extern void C_005E9108(int, int, int, struct t_aa0 *);//coaster[ONMOUSE][callback]
-extern void C_005E910D(int, int, int, struct t_aa0 *);//coaster[ONKEY][callback]
-extern void C_005E8D49(struct t_aa0 *);//coaster[BEGIN][callback]
-extern void C_005E8DD8(struct t_aa0 *);//coaster[END][callback]
+/*C_005E8E7E*/extern void JET_UPDATE(struct t_aa0 *);
+/*C_005E9108*/extern void JET_ONMOUSE(int, int, int, struct t_aa0 *);
+/*C_005E910D*/extern void JET_ONKEY(int, int, int, struct t_aa0 *);
+/*C_005E8D49*/extern void JET_BEGIN(struct t_aa0 *);
+/*C_005E8DD8*/extern void JET_END(struct t_aa0 *);
 ////////////////////////////////////////
 extern void C_006C0E2D(struct t_aa0 *);//on "Exit box"?[callback]
 ////////////////////////////////////////
@@ -128,8 +128,8 @@ int C_004082BF() {
 	return lolo.local_129;
 }
 
-//MainDispatcher[MAIN_INIT][callback]
-int C_004089C5(struct t_aa0 *bp08) {
+//[callback]
+/*C_004089C5*/int MAIN_INIT(struct t_aa0 *bp08) {
 	struct {
 		char bp_42c[256];
 		char bp_32c[256];
@@ -182,8 +182,8 @@ int C_004089C5(struct t_aa0 *bp08) {
 	return 1;
 }
 
-//MainDispatcher[MAIN_CLEAN][callback]
-void C_00408EDC(struct t_aa0 *bp08) {
+//[callback]
+/*C_00408EDC*/void MAIN_CLEAN(struct t_aa0 *bp08) {
 	//...
 	C_004073F7();//initpath:clean?
 	C_00676064();//is_lib:clean?
@@ -208,22 +208,22 @@ void C_00408EDC(struct t_aa0 *bp08) {
 	}
 }
 
-//MainDispatcher[BEGIN][callback]
-void C_00408FA6(struct t_aa0 *bp08) {
+//[callback]
+/*C_00408FA6*/void MAIN_BEGIN(struct t_aa0 *bp08) {
 	//TODO
-	C_005E8D49(bp08);//coaster[BEGIN][callback]
+	JET_BEGIN(bp08);
 }
 
-//MainDispatcher[END][callback]
-void C_004090C7(struct t_aa0 *bp08) {
+//[callback]
+/*C_004090C7*/void MAIN_END(struct t_aa0 *bp08) {
 	//TODO
-	C_005E8DD8(bp08);//coaster[END][callback]
+	JET_END(bp08);
 }
 
-//MainDispatcher[UPDATE][callback]
-void C_004090E6(struct t_aa0 *bp08) {
+//[callback]
+/*C_004090E6*/void MAIN_UPDATE(struct t_aa0 *bp08) {
 	//TODO
-	C_005E8E7E(bp08);//coaster[UPDATE][callback]
+	JET_UPDATE(bp08);
 }
 
 //on WM_ACTIVATE[callback]
@@ -242,23 +242,23 @@ int C_00409D7B(struct t_aa0 *bp08) {
 	return 1;
 }
 
-//MainDispatcher[ONMOUSE][callback]
-void C_00409DF1(int uMsg, int wParam, int lParam, struct t_aa0 *bp14) {
+//[callback]
+/*C_00409DF1*/void MAIN_ONMOUSE(int uMsg, int wParam, int lParam, struct t_aa0 *bp14) {
 	//TODO
-	C_005E9108(uMsg, wParam, lParam, bp14);//coaster[ONMOUSE][callback]
+	JET_ONMOUSE(uMsg, wParam, lParam, bp14);
 }
 
-//MainDispatcher[ONKEY][callback]
-void C_00409E39(int uMsg, int wParam, int lParam, struct t_aa0 *bp14) {
+//[callback]
+/*C_00409E39*/void MAIN_ONKEY(int uMsg, int wParam, int lParam, struct t_aa0 *bp14) {
 	//TODO
 #ifndef KEYINPUT_ASYNC
 	patch_RefreshInput(uMsg, wParam, lParam);
 #endif
-	C_005E910D(uMsg, wParam, lParam, bp14);//coaster[ONKEY][callback]
+	JET_ONKEY(uMsg, wParam, lParam, bp14);
 }
 
 //main:some base init/config?
-void C_0040A091(int dwUnused1, int dwUnused2) {
+/*C_0040A091*/void main(int argv, char **argc) {
 	struct {
 		STARTUPINFO local_104;
 		DWORD local_87;
@@ -347,17 +347,17 @@ void C_0040A091(int dwUnused1, int dwUnused2) {
 		lolo.local_6->fFar = 50000.0f;
 		C_004069FD(lolo.local_6);//prepare graphic driver?
 		//-- set some major callbacks --
-		lolo.local_6->f_9f0.f_00 = C_004089C5;//MainDispatcher[MAIN_INIT][callback]
-		lolo.local_6->f_9f0.f_10 = C_004090E6;//MainDispatcher[UPDATE][callback]
-		lolo.local_6->f_9f0.f_04 = C_00408EDC;//MainDispatcher[MAIN_CLEAN][callback]
-		lolo.local_6->f_9f0.f_08 = C_00408FA6;//MainDispatcher[BEGIN][callback]
-		lolo.local_6->f_9f0.f_0c = C_004090C7;//MainDispatcher[END][callback]
+		lolo.local_6->f_9f0.f_00 = MAIN_INIT;
+		lolo.local_6->f_9f0.f_10 = MAIN_UPDATE;
+		lolo.local_6->f_9f0.f_04 = MAIN_CLEAN;
+		lolo.local_6->f_9f0.f_08 = MAIN_BEGIN;
+		lolo.local_6->f_9f0.f_0c = MAIN_END;
 		lolo.local_6->f_a28 = C_00409CF2;//on WM_ACTIVATE[callback]
 		lolo.local_6->f_a2c = C_00409D66;//on WM_DEVICECHANGE[callback]
 		lolo.local_6->f_a58 = C_006C0E2D;//on "Exit box"?[callback]
 		lolo.local_6->f_a5c = C_00409D7B;//on <CTRL+Q>?[callback]
-		lolo.local_6->f_9f0.f_14 = C_00409DF1;//MainDispatcher[ONMOUSE][callback]
-		lolo.local_6->f_9f0.f_18 = C_00409E39;//MainDispatcher[ONKEY][callback]
+		lolo.local_6->f_9f0.f_14 = MAIN_ONMOUSE;
+		lolo.local_6->f_9f0.f_18 = MAIN_ONKEY;
 		C_0067656B(lolo.local_6);//directx:set some game object?
 	}
 }

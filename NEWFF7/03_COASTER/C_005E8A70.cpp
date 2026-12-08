@@ -5,9 +5,9 @@
 */
 //coaster -- launcher
 
-#include "ff7.h"
+#include "../ff7.h"
 #include "coaster_data.h"
-#include "loadmenu.h"
+#include "../08_FF7MENU/loadmenu.h"
 ////////////////////////////////////////
 int D_0090140C = 1;//must init timestamp
 
@@ -26,7 +26,7 @@ void __005E8A70(int dwX/*bp08*/, int dwY/*bp0c*/, const char *lpText/*bp10*/, st
 	bp14->f_07c[1]->ReleaseDC(hdc);
 }
 
-void C_005E8BDE(struct t_aa0 *);//init viewport[coaster]
+void C_005E8BDE(struct t_aa0 *);//[local]init viewport
 
 //[local]init viewport/projection
 void C_005E8AEC(struct t_aa0 *bp08) {
@@ -40,7 +40,7 @@ void C_005E8AEC(struct t_aa0 *bp08) {
 	bp08->fFar = 14300.0f;
 	bp08->f_9a8 = 0;//x
 
-	C_005E8BDE(bp08);//init viewport[coaster]
+	C_005E8BDE(bp08);//[local]init viewport
 
 	bp08->f_9ac = (float)D_00901480 * 40.0f;//y
 	//-- reset world/view matrix --
@@ -53,7 +53,7 @@ void C_005E8AEC(struct t_aa0 *bp08) {
 	C_0067CCDE(bp08->fFOV, bp08->fNear, bp08->fFar, bp08->f_9a8, bp08->f_9ac, (float)bp08->dwView_width, (float)bp08->dwView_height, bp08);//dx_mat:projection matrix related?
 }
 
-//init viewport[coaster]
+//[local]init viewport
 void C_005E8BDE(struct t_aa0 *bp08) {
 	int dwGrMode;
 
@@ -80,7 +80,7 @@ void C_005E8BDE(struct t_aa0 *bp08) {
 	D_00C3F6F8 = D_0090147C * 32;
 }
 
-//coaster:clear buffers
+//[local]clear buffers
 void C_005E8D03(float fRed, float fGreen, float fBlue, float fAlpha) {
 	struct {
 		struct fBGRA local_5;
@@ -96,8 +96,8 @@ void C_005E8D03(float fRed, float fGreen, float fBlue, float fAlpha) {
 	g_drv_clearAll(lolo.local_1);
 }
 
-//coaster[BEGIN][callback]
-void C_005E8D49(struct t_aa0 *bp08) {
+//[callback]
+/*005E8D49*/void JET_BEGIN(struct t_aa0 *bp08) {
 	int i;//local_1
 
 	C_00661966(0);//psx:set LH/RH flag?
@@ -111,19 +111,19 @@ void C_005E8D49(struct t_aa0 *bp08) {
 	C_005E98E0();//coaster:begin
 }
 
-//coaster[END][callback]
-void C_005E8DD8(struct t_aa0 *bp08) {
+//[callback]
+/*005E8DD8*/void JET_END(struct t_aa0 *bp08) {
 	g_drv_clearAll(bp08);
 	g_drv_flip(bp08);
 	g_drv_clearAll(bp08);
 	C_005EA847();//coaster:end
 }
 
-//<empty>
+//[local]<empty>
 void C_005E8E06() {
 }
 
-//to mainDispatcher for coaster
+//[local]to mainDispatcher for coaster
 void C_005E8E0B(struct t_aa0 *bp08) {
 	struct tMainCallbacks local_7;
 
@@ -134,29 +134,29 @@ void C_005E8E0B(struct t_aa0 *bp08) {
 	D_00CC0D84 = MAIN_STATE_0B;
 	D_00CBF9DC = MAIN_STATE_01;
 
-	local_7.f_10 = C_004090E6;//MainDispatcher[UPDATE][callback]
-	local_7.f_14 = C_00409DF1;//MainDispatcher[ONMOUSE][callback]
-	local_7.f_18 = C_00409E39;//MainDispatcher[ONKEY][callback]
-	local_7.f_08 = C_00408FA6;//MainDispatcher[BEGIN][callback]
-	local_7.f_0c = C_004090C7;//MainDispatcher[END][callback]
+	local_7.f_10 = MAIN_UPDATE;
+	local_7.f_14 = MAIN_ONMOUSE;
+	local_7.f_18 = MAIN_ONKEY;
+	local_7.f_08 = MAIN_BEGIN;
+	local_7.f_0c = MAIN_END;
 	C_00666CF2(&local_7, bp08);//set main loop callbacks?
 }
 
-void C_005E8F9B(struct t_aa0 *);//coaster.next_frame
-void C_005E9051(struct t_aa0 *);//coaster.refresh
+void C_005E8F9B(struct t_aa0 *);//[local]next_frame
+void C_005E9051(struct t_aa0 *);//[local]refresh
 
-//coaster[UPDATE][callback]
-void C_005E8E7E(struct t_aa0 *bp08) {
-	C_005E8D03(0, 0, 0, 1.0f);//coaster:clear buffers
-	//%%% check ending condition? %%%
+//[callback]
+/*005E8E7E*/void JET_UPDATE(struct t_aa0 *bp08) {
+	C_005E8D03(0, 0, 0, 1.0f);//[local]clear buffers
+	//%%% check ending condition %%%
 	if(D_00C3F75C * 4  > D_00C3F894 - 0x10 || D_00C3F774 == 1) {//else 005E8ECB
-		C_005E988B();//stop music/sfx
-		C_005E8E0B(bp08);//to mainDispatcher for coaster
+		C_005E988B();//"Sfx":stop music/sfx
+		C_005E8E0B(bp08);//[local]to mainDispatcher for coaster
 
 		return;
 	}
 	//%%% %%%
-	C_005E8F9B(bp08);//coaster.next_frame
+	C_005E8F9B(bp08);//[local]next_frame
 	PAD_refresh(bp08);
 	if(g_drv_beginScene(0, bp08)) {
 		C_00666DA3(bp08);//calls "instance:reset"
@@ -165,17 +165,17 @@ void C_005E8E7E(struct t_aa0 *bp08) {
 		//-- refresh without display --
 		while(D_00C3F6EC + 1.0f < D_00C3F6E8) {
 			D_009014A8 = 0;
-			C_005E9051(bp08);//coaster.refresh
+			C_005E9051(bp08);//[local]refresh
 			D_00C3F6EC += 1.0f;
 		}//end while
 		//-- refresh with display --
 		D_009014A8 = 1;
-		C_005E9051(bp08);//coaster.refresh
+		C_005E9051(bp08);//[local]refresh
 		D_00C3F6EC += 1.0f;
 		//-- --
 		g_drv_endScene(bp08);
 	}
-	C_005E8E06();//<empty>
+	C_005E8E06();//[local]<empty>
 #if 0
 	char text[256];
 	sprintf(text, "pos:   %04x:%04x", D_00C3F778 >> 16, D_00C3F778 & 0xffff);
@@ -185,7 +185,7 @@ void C_005E8E7E(struct t_aa0 *bp08) {
 #endif
 }
 
-//coaster.next_frame
+//[local]next_frame
 //(coaster, highway and snobo tempo are very close)
 void C_005E8F9B(struct t_aa0 *bp08) {
 #pragma pack(1)
@@ -218,7 +218,7 @@ void C_005E8F9B(struct t_aa0 *bp08) {
 	//could use some "Sleep" here
 }
 
-//coaster.refresh
+//[local]refresh
 void C_005E9051(struct t_aa0 *bp08) {
 	C_005EE150();//refresh input for coaster
 	if(D_00C3F760 == 0) {//else 005E90D8
@@ -226,13 +226,13 @@ void C_005E9051(struct t_aa0 *bp08) {
 		C_005E9FB3(&D_00C3F8A0);//reset view matrix[set trans]
 		C_005EA973();//update track pos/star pos/view matrix
 
-		C_005EDC59(D_00C3F768);//prepare track/background lists
+		C_005EDC59(D_00C3F768);//"track/background lists":prepare
 		C_005E9F33();//render track
 		C_005E9E7E();//render background
 		C_005EA5FD(D_00C3F76C, 5, 40, 0);//render "last shoot score"
-		C_005EDD82();//"clean" track/background lists
+		C_005EDD82();//"track/background lists":"clean"
 
-		C_005EB5CF();//refresh game objects?
+		C_005EB5CF();//"Game Objects":refresh
 
 		C_005EA7D0();//render 2D infos
 
@@ -247,13 +247,13 @@ void C_005E9051(struct t_aa0 *bp08) {
 		D_00C3F780 = 0;
 	}
 	//-- --
-	C_005E9802();//refresh laser/rail SFX volumes
+	C_005E9802();//"Sfx":refresh laser/rail SFX volumes
 	if(D_00C3F764)
 		C_005EA82E();//coaster:"refresh" graphics
 }
 
-//coaster[ONMOUSE][callback]
-void C_005E9108(int uMsg, int wParam, int lParam, struct t_aa0 *_p14) {
+//[callback]
+/*005E9108*/void JET_ONMOUSE(int uMsg, int wParam, int lParam, struct t_aa0 *_p14) {
 #if 0	//test mouse support -- by joe
 	//-- shoot --
 	extern int MAIN_inputMask;
@@ -268,8 +268,8 @@ void C_005E9108(int uMsg, int wParam, int lParam, struct t_aa0 *_p14) {
 #endif
 }
 
-//coaster[ONKEY][callback]
-void C_005E910D(int uMsg, int wParam, int lParam, struct t_aa0 *_p14) {
+//[callback]
+/*005E910D*/void JET_ONKEY(int uMsg, int wParam, int lParam, struct t_aa0 *_p14) {
 	struct {
 		DECL_char(local_2);
 		int local_1;

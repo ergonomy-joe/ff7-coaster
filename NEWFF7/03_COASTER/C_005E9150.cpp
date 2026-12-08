@@ -5,8 +5,9 @@
 */
 //coaster -- resources/sound?
 
-#include "ff7.h"
+#include "../ff7.h"
 #include "coaster_data.h"
+#include "../07_FF7LIB/psx.h"
 ////////////////////////////////////////
 char D_00C3F6F0;//current  channel for "C_005E94E5"
 short D_00C3F6F4;//last shoot score
@@ -18,7 +19,7 @@ char D_00C3F730;//"last shoot" render flag
 class psxdata_c D_00C3F738;
 /*<moved>:*/int D_00C3F6F8 = D_0090147C * 32;//"sight" size[moved because its initializers are after D_00C3F738's]
 int D_00C3F74C;//score
-int D_00C3F750,D_00C3F754;//light bottom/top thresholds
+int D_00C3F750,D_00C3F754;//fog near/far
 int D_00C3F758;//???
 int D_00C3F75C;
 char D_00C3F760;//pause mode
@@ -72,30 +73,31 @@ int D_00901480 = 2;//screen_ratio_y
 //__005E9199//static initializer
 //__005E91A3//__inline constructor
 
-void C_005E9319(void);//prepare psxdata_c/sounds
+void C_005E9319(void);//[local]prepare psxdata_c/sounds
 
+//coaster.init
 void C_005E91B5() {
 	int i;
 
 	D_00C3F758 = 0;
 	D_00C3F760 = 0;//pause mode off
-	C_005E9319();//prepare psxdata_c/sounds
+	C_005E9319();//[local]prepare psxdata_c/sounds
 	D_00C3F758 = 0x99;
-	C_005ED8F0();//init track/background lists
-	C_005EF1C0();//init this module
-	C_005EE7F0();//(3d models)init this module
+	C_005ED8F0();//"track/background lists":init module
+	C_005EF1C0();//"Node":init module
+	C_005EE7F0();//"3d models":init module
 	C_005EA8C0();//init this module
-	C_005EAB70();//init this module
-	C_005EEA50();//coaster.hit:init?
+	C_005EAB70();//"Game Objects":init module
+	C_005EEA50();//coaster.hit:init module
 	for(i = 0; i < 0x64; i ++)
-		D_00C5D0F0[i] = C_005EE8CF(i);//load/make model?
+		D_00C5D0F0[i] = C_005EE8CF(i);//"3d models":load/make model
 	D_00C3F75C = 0;
 	D_00C3F778 = 0;
 	D_00C3F768 = 10000;
 	D_00C3F74C = 0;
-	//-- light thresholds --
-	D_00C3F750 = 0x28aa;//10410
-	D_00C3F754 = 0x37dc;//14300
+	//-- fog near/far --
+	D_00C3F750 = 10410;
+	D_00C3F754 = 14300;//same as viewport far
 	//-- --
 	D_00C3F764 = 0;
 	D_00C3F774 = 0;
@@ -110,7 +112,7 @@ void C_005E91B5() {
 	D_00C3F724 = 0;
 }
 
-//release psxdata_c/sounds
+//"Sfx":release psxdata_c/sounds
 void C_005E92D8() {
 	int i;
 
@@ -119,7 +121,7 @@ void C_005E92D8() {
 	D_00C3F738.clean();
 }
 
-//prepare psxdata_c/sounds
+//[local]prepare psxdata_c/sounds
 void C_005E9319() {
 	struct {
 		struct t_aa0 *local_2;
@@ -136,7 +138,7 @@ void C_005E9319() {
 		sound_load(D_00901420[lolo.i], 0);
 }
 
-//start music/rail sound
+//"Sfx":start music/rail sound
 void C_005E938D() {
 	C_00742055(0x37/*GOLD1*/, 0, 0x7f);//"MIDI play"
 	//-- --
@@ -150,7 +152,7 @@ void C_005E938D() {
 	C_00740D80(D_00901418->wOpCode, D_00901418->f_04[0], D_00901418->f_04[1], 0, 0, 0, 0, 0, 0);
 }
 
-//fade out music/sfx
+//"Sfx":fade out music/sfx
 void C_005E9436() {
 	D_00901418->wOpCode = SOUND_OP_C1;/*volume trans(music)*/
 	D_00901418->f_04[0] = 0xf0;
@@ -163,7 +165,7 @@ void C_005E9436() {
 	C_00740D80(D_00901418->wOpCode, D_00901418->f_04[0], D_00901418->f_04[1], 0, 0, 0, 0, 0, 0);
 }
 
-//play SFX
+//"Sfx":play SFX
 void C_005E94E5(short wSoundId) {
 	//-- next channel --
 	(++ D_00C3F6F0) %= 2;
@@ -199,7 +201,7 @@ void C_005E94E5(short wSoundId) {
 	}
 }
 
-//set laser SFX volume
+//"Sfx":set laser SFX volume
 void C_005E96DA(short wVolume) {
 	if(D_00C3F770 == 0 && wVolume > 0) {
 		D_00901418->wOpCode = SOUND_OP_2B;/*play SFX(ch4)*/
@@ -225,7 +227,7 @@ void C_005E96DA(short wVolume) {
 	}
 }
 
-//refresh laser/rail SFX volumes
+//"Sfx":refresh laser/rail SFX volumes
 void C_005E9802() {
 	D_00901418->wOpCode = SOUND_OP_A2;/*volume(ch3)*/
 	D_00901418->f_04[0] = D_00C3F77C;
@@ -236,7 +238,7 @@ void C_005E9802() {
 	C_00740D80(D_00901418->wOpCode, D_00901418->f_04[0], 0, 0, 0, 0, 0, 0, 0);
 }
 
-//stop music/sfx
+//"Sfx":stop music/sfx
 void C_005E988B() {
 	C_00742E2B();//"MIDI stop"
 

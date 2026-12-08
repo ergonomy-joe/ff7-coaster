@@ -177,55 +177,55 @@
 			UniqueIdentifier="{4FC737F1-C7A5-4376-A066-2A32D752A2FF}"
 			>
 			<File
-				RelativePath=".\NEWFF7\C_005E8A70.cpp"
+				RelativePath=".\NEWFF7\03_COASTER\C_005E8A70.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\C_005E9150.cpp"
+				RelativePath=".\NEWFF7\03_COASTER\C_005E9150.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\C_005E98E0.cpp"
+				RelativePath=".\NEWFF7\03_COASTER\C_005E98E0.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\C_005EA8C0.cpp"
+				RelativePath=".\NEWFF7\03_COASTER\C_005EA8C0.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\C_005EAB70.cpp"
+				RelativePath=".\NEWFF7\03_COASTER\C_005EAB70.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\C_005ED8F0.cpp"
+				RelativePath=".\NEWFF7\03_COASTER\C_005ED8F0.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\C_005EE150.cpp"
+				RelativePath=".\NEWFF7\03_COASTER\C_005EE150.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\C_005EE7F0.cpp"
+				RelativePath=".\NEWFF7\03_COASTER\C_005EE7F0.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\C_005EEA50.cpp"
+				RelativePath=".\NEWFF7\03_COASTER\C_005EEA50.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\C_005EF1C0.cpp"
+				RelativePath=".\NEWFF7\03_COASTER\C_005EF1C0.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\C_005EF4D0.cpp"
+				RelativePath=".\NEWFF7\03_COASTER\C_005EF4D0.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\coaster_data.h"
+				RelativePath=".\NEWFF7\03_COASTER\coaster_data.h"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\psxdata_c.cpp"
+				RelativePath=".\NEWFF7\03_COASTER\psxdata_c.cpp"
 				>
 			</File>
 		</Filter>
@@ -243,7 +243,7 @@
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\ff7_sound.h"
+				RelativePath=".\NEWFF7\10_FF7SND\ff7_sound.h"
 				>
 			</File>
 			<File
@@ -251,11 +251,11 @@
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\loadmenu.h"
+				RelativePath=".\NEWFF7\08_FF7MENU\loadmenu.h"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\menu_data.h"
+				RelativePath=".\NEWFF7\08_FF7MENU\menu_data.h"
 				>
 			</File>
 		</Filter>
@@ -263,19 +263,19 @@
 			Name="REGISTRY"
 			>
 			<File
-				RelativePath=".\NEWFF7\C_00404D80.cpp"
+				RelativePath=".\NEWFF7\00_MAIN\C_00404D80.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\C_004067A0.cpp"
+				RelativePath=".\NEWFF7\00_MAIN\C_004067A0.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\C_0040A460.cpp"
+				RelativePath=".\NEWFF7\00_MAIN\C_0040A460.cpp"
 				>
 			</File>
 			<File
-				RelativePath=".\NEWFF7\initpath.cpp"
+				RelativePath=".\NEWFF7\00_MAIN\initpath.cpp"
 				>
 			</File>
 		</Filter>
